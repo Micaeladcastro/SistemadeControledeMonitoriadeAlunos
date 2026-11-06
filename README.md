@@ -139,6 +139,76 @@ O docente é preenchido automaticamente pelo usuário logado, e o semestre (`202
 - **Relatório da monitoria:** um por monitoria, e somente o discente da monitoria cadastra ou edita.
 - **Auditoria:** toda requisição a `/api/**` (inclusive login e acessos negados) é gravada em `log_auditoria`.
 
+## Agenda acadêmica do estudante (RF01 a RF18)
+
+Módulo separado em `br.ucsal.monitoria.agenda`, que não altera o fluxo de monitoria. O estudante se cadastra sozinho, com e-mail e senha, e organiza as próprias disciplinas, aulas, faltas, provas, trabalhos e notas. **Cada estudante vê somente os próprios dados:** se tentar acessar um registro de outra pessoa, a API responde `404` (RNF04).
+
+```
+agenda/
+├── entity/      DisciplinaEstudante, HorarioAula, DiaSemAula, AlteracaoCronograma, RegistroPresenca, Atividade
+├── regras/      regras de negócio puras, sem Spring e sem banco (Cronograma, CalculadoraFrequencia, CalculadoraNotas, RegrasAlerta)
+├── repository/  Spring Data JPA (sempre filtrando pelo usuário dono)
+├── dto/ service/ controller/
+```
+
+Tabelas criadas na migration `V3__agenda_estudante.sql`.
+
+**Testes (RNF10):**
+- `mvn test`: testes unitários das regras, sem precisar de banco.
+- `./scripts/teste-agenda.sh`: 86 verificações de ponta a ponta com a API rodando. Pode ser executado várias vezes no mesmo banco.
+
+### Endpoints (todos começam com `/api`)
+
+| Requisito | Rotas |
+|---|---|
+| RF01 | `POST /auth/cadastro` `{nome, email, senha}` (público; já devolve o token). O login usa `POST /auth/login` com o e-mail no campo `login`. |
+| RF02–RF04 | `GET/POST /agenda/disciplinas`, `GET/PUT/DELETE /agenda/disciplinas/{id}`, `GET /agenda/disciplinas/grade-horaria` |
+| RF05/RF07 | `GET /agenda/calendario?visao=MENSAL\|SEMANAL&data=AAAA-MM-DD` ou `?visao=PERIODO&inicio=&fim=` |
+| RF06 | `GET/POST /agenda/dias-sem-aula` (filtro `?inicio=&fim=`), `GET/PUT/DELETE /agenda/dias-sem-aula/{id}` |
+| RF08 | `GET/POST /agenda/disciplinas/{id}/alteracoes`, `DELETE /agenda/alteracoes/{id}` |
+| RF09 | `GET /agenda/disciplinas/{id}/aulas?inicio=&fim=`, `PUT /agenda/disciplinas/{id}/presencas` `{data, horaInicio?, presente}`, `DELETE /agenda/presencas/{id}` |
+| RF10–RF12 | `GET /agenda/disciplinas/{id}/frequencia`, `GET /agenda/frequencia` |
+| RF13–RF15 | `GET/POST /agenda/atividades` (filtros `?disciplinaId=&status=&inicio=&fim=&atrasadas=`), `GET/PUT/DELETE /agenda/atividades/{id}`, `PATCH /agenda/atividades/{id}/status` |
+| RF16/RF17 | `PUT /agenda/atividades/{id}/nota` `{nota}` (`null` apaga a nota), `GET /agenda/disciplinas/{id}/notas`, `GET /agenda/notas` |
+| RF18 | `GET /agenda/alertas?diasAntecedencia=3` |
+
+Exemplo de cadastro de disciplina. Os campos marcados como opcionais assumem estes valores padrão: frequência mínima de 75%, contagem por hora-aula de 60 minutos, notas de 0 a 10 e média 6.
+
+```json
+POST /api/agenda/disciplinas
+{
+  "nome": "Cálculo I", "professor": "Prof. Silva", "cargaHoraria": 60,
+  "dataInicio": "2026-08-03", "dataFim": "2026-12-12",
+  "frequenciaMinima": 75, "contagemFrequencia": "POR_HORA_AULA", "duracaoHoraAula": 50,
+  "notaMaxima": 10, "mediaAprovacao": 6,
+  "horarios": [{"diaSemana": "MONDAY", "horaInicio": "19:00", "horaFim": "20:40"}]
+}
+```
+
+### Como as regras foram interpretadas
+
+- **Cronograma:** é calculado a partir do horário semanal e do período da disciplina (`dataInicio`/`dataFim`). Feriados, recessos e dias sem aula valem para todas as disciplinas do estudante.
+- **Cancelamento e reposição:**
+  - No cancelamento, informe a data de uma aula prevista. Se não informar `horaInicio`, todas as aulas da disciplina naquele dia são canceladas. A presença que já estava registrada nessa aula é removida.
+  - A reposição é uma aula extra. Ela não pode cair em dia sem aula nem coincidir com outra aula da mesma disciplina.
+- **Presença:** só pode ser registrada em aula que já aconteceu e que conta para a frequência. Se houver duas aulas no mesmo dia, é preciso informar `horaInicio`.
+- **RN02 (percentual de frequência):** é calculado sobre as aulas realizadas que têm registro de presença ou falta. Aulas canceladas, dias sem aula e aulas futuras ficam de fora. A resposta também informa `aulasSemRegistro`.
+- **RN03/RN04 (limite de faltas):** `floor(total × (100 − frequência mínima) / 100)`.
+  - Em `POR_HORA_AULA`, o total é `carga horária × 60 / duração da hora-aula`. Cada aula vale `round(duração da aula / duração da hora-aula)` horas-aula. Exemplo: uma aula de 19:00 a 20:40, com hora-aula de 50 minutos, vale 2.
+  - Em `POR_AULA`, cada aula vale 1, e o total é a carga horária dividida pela duração média das aulas.
+- **RF12 (situação da frequência):**
+  - `PROXIMO_DO_LIMITE`: restam no máximo 25% do limite (no mínimo 1).
+  - `LIMITE_ATINGIDO`: as faltas chegaram exatamente ao limite.
+  - `LIMITE_EXCEDIDO`: as faltas passaram do limite.
+- **RN05 (notas):** a nota vai de 0 até a `notaMaxima` da disciplina, com no máximo 2 casas decimais. A escala não pode ser reduzida para abaixo de notas já lançadas.
+  - A média é ponderada pelo `peso` das avaliações que já têm nota.
+  - A resposta também informa a média necessária nas avaliações que ainda não têm nota.
+  - Entram na média as provas, avaliações e trabalhos, além de qualquer atividade que tenha nota.
+- **RN06/RN07 (atividades):** a data de realização ou entrega é obrigatória e deve estar entre 2000 e 2100. A atividade fica `ATRASADA` quando a data passou e o status continua `PENDENTE`.
+- **RN08 (alertas):** não são gravados no banco. São calculados a cada consulta, então qualquer mudança em presenças, prazos ou status aparece na hora. O alerta de frequência só aparece para disciplinas em andamento.
+- **Validações extras (RNF06):** a API recusa horários com término antes do início, horários sobrepostos na mesma disciplina, choque de horário com outra disciplina do mesmo período e média de aprovação maior que a nota máxima.
+- **"Hoje":** usa o fuso `app.agenda.fuso`, que por padrão é `America/Bahia`.
+
 ## Estrutura do código
 
 ```

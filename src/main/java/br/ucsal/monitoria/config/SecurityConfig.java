@@ -47,7 +47,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/auth/login").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/cadastro").permitAll()
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         // Cadastros exclusivos do administrador (bloqueados antes mesmo de ler o corpo da requisicao)
                         .requestMatchers("/api/usuarios/**", "/api/auditoria/**", "/api/docentes/**",
@@ -56,6 +56,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/ies/**", "/api/centros-academicos/**", "/api/cursos/**").hasRole("ADMINISTRADOR")
                         .requestMatchers("/api/discentes/**", "/api/disciplinas/**", "/api/historico/**")
                             .hasAnyRole("ADMINISTRADOR", "COLABORADOR")
+                        // Agenda academica: qualquer usuario logado, sempre restrito aos proprios dados (RNF04)
+                        .requestMatchers("/api/agenda/**").authenticated()
                         // Demais regras finas (dono do registro etc.) ficam nos @PreAuthorize e nos services
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll())

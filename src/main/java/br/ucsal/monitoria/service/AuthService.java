@@ -25,7 +25,9 @@ public class AuthService {
     /** Valida login/senha contra o banco (BCrypt) e devolve o token JWT. */
     @Transactional(readOnly = true)
     public AuthDto.LoginResponse login(AuthDto.LoginRequest req) {
-        var auth = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(req.login(), req.senha()));
+        // Estudantes entram com o e-mail (RF01), gravado em minusculas
+        String login = req.login().contains("@") ? req.login().trim().toLowerCase(java.util.Locale.ROOT) : req.login();
+        var auth = authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(login, req.senha()));
         Usuario usuario = (Usuario) auth.getPrincipal();
         return new AuthDto.LoginResponse(jwtService.gerarToken(usuario), "Bearer", jwtService.expiracao(), atual(usuario));
     }
