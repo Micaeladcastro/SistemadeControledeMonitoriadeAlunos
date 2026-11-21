@@ -1,0 +1,50 @@
+# Sobe Eureka + ms-autenticacao + API Gateway (com o banco do ms-autenticacao).
+# Os tres projetos precisam estar lado a lado nesta pasta (cada um no seu repositorio).
+#   docker compose up --build
+# Os microservicos dos colegas se registram no Eureka em http://localhost:8761/eureka/
+services:
+  postgres-auth:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: monitoria_auth
+      POSTGRES_USER: monitoria
+      POSTGRES_PASSWORD: monitoria
+    volumes:
+      - pgauth:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U monitoria -d monitoria_auth"]
+      interval: 3s
+      retries: 20
+
+  service-discovery:
+    build: ./service-discovery
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8761'"]
+      interval: 5s
+      retries: 30
+
+  ms-autenticacao:
+    build: ./ms-autenticacao
+    environment:
+      DB_URL: jdbc:postgresql://postgres-auth:5432/monitoria_auth
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres-auth:
+        condition: service_healthy
+      service-discovery:
+        condition: service_healthy
+
+  api-gateway:
+    build: ./api-gateway
+    environment:
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    ports:
+      - "8080:8080"
+    depends_on:
+      service-discovery:
+        condition: service_healthy
+
+volumes:
+  pgauth:

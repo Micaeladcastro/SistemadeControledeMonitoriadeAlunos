@@ -1,0 +1,47 @@
+### Testes via API Gateway (VS Code: extensao REST Client). Rode de cima para baixo.
+@gw = http://localhost:8080
+@key = monitoria-frontend-dev-key
+
+# @name login
+POST {{gw}}/api/auth/login
+Content-Type: application/json
+X-Frontend-Key: {{key}}
+
+{"login": "admin", "senha": "admin123"}
+
+###
+@token = {{login.response.body.token}}
+
+### Usuario logado
+GET {{gw}}/api/auth/me
+X-Frontend-Key: {{key}}
+Authorization: Bearer {{token}}
+
+### Usuarios (ADMIN)
+GET {{gw}}/api/usuarios
+X-Frontend-Key: {{key}}
+Authorization: Bearer {{token}}
+
+### ORQUESTRACAO: cadastra docente (ms-docente) + cria login (ms-autenticacao)
+POST {{gw}}/api/docentes
+Content-Type: application/json
+X-Frontend-Key: {{key}}
+Authorization: Bearer {{token}}
+
+{"matricula": "D0002", "nome": "Maria Docente", "email": "maria@ucsal.br", "telefone": "(71) 99999-0003",
+ "centroAcademicoId": 1, "senhaInicial": "maria123"}
+
+### ORQUESTRACAO: inativa docente + bloqueia o login
+PATCH {{gw}}/api/docentes/2/inativar
+Content-Type: application/json
+X-Frontend-Key: {{key}}
+Authorization: Bearer {{token}}
+
+{"motivo": "Desligado da instituicao"}
+
+### Sem X-Frontend-Key -> 403
+GET {{gw}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### Rotas ativas do Gateway
+GET {{gw}}/actuator/gateway/routes

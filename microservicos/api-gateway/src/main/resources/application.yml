@@ -1,0 +1,93 @@
+server:
+  port: ${SERVER_PORT:8080}     # mesma porta do monolito: o front-end continua apontando para :8080
+
+spring:
+  application:
+    name: api-gateway
+  jackson:
+    time-zone: America/Bahia
+  cloud:
+    gateway:
+      default-filters:
+        # Chave que prova para os microservicos que a requisicao veio do Gateway
+        - AddRequestHeader=X-Gateway-Key, ${app.gateway-key}
+        # Se algum microservico tambem responder CORS, mantem so o cabecalho do Gateway
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials Vary, RETAIN_FIRST
+      httpclient:
+        connect-timeout: 3000
+        response-timeout: 30s
+      # Roteamento: cada recurso do monolito vai para o microservico responsavel, localizado no Eureka (lb://).
+      # Ajuste os nomes (uri) conforme o spring.application.name de cada microservico do grupo.
+      routes:
+        - id: autenticacao
+          uri: lb://${app.servicos.autenticacao}
+          predicates:
+            - Path=/api/auth/**,/api/usuarios/**
+        - id: estrutura-academica
+          uri: lb://${app.servicos.estrutura-academica}
+          predicates:
+            - Path=/api/ies/**,/api/centros-academicos/**,/api/cursos/**
+        - id: docente
+          uri: lb://${app.servicos.docente}
+          predicates:
+            - Path=/api/docentes/**
+        - id: discente
+          uri: lb://${app.servicos.discente}
+          predicates:
+            - Path=/api/discentes/**
+        - id: disciplina
+          uri: lb://${app.servicos.disciplina}
+          predicates:
+            - Path=/api/disciplinas/**
+        - id: monitoria
+          uri: lb://${app.servicos.monitoria}
+          predicates:
+            - Path=/api/monitorias/**,/api/relatorios-monitoria/**
+        - id: relatorio
+          uri: lb://${app.servicos.relatorio}
+          predicates:
+            - Path=/api/relatorios/**
+        - id: auditoria
+          uri: lb://${app.servicos.auditoria}
+          predicates:
+            - Path=/api/auditoria/**,/api/historico/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+app:
+  # Origem (URL) do front-end Angular. Somente ela e aceita pelo CORS (separe varias por virgula).
+  frontend-origin: ${FRONTEND_ORIGIN:http://localhost:4200}
+  # Chave que o proxy do front-end envia no header X-Frontend-Key (vazio = desligado).
+  frontend-key: ${FRONTEND_KEY:monitoria-frontend-dev-key}
+  # Chave enviada pelo Gateway aos microservicos no header X-Gateway-Key.
+  gateway-key: ${GATEWAY_KEY:monitoria-gateway-dev-key}
+  jwt:
+    # O MESMO segredo do ms-autenticacao (minimo 32 caracteres)
+    secret: ${JWT_SECRET:troque-este-segredo-por-um-valor-grande-e-aleatorio-123456}
+  # Nomes dos microservicos no Eureka (spring.application.name de cada um)
+  servicos:
+    autenticacao: ${MS_AUTENTICACAO:ms-autenticacao}
+    estrutura-academica: ${MS_ESTRUTURA_ACADEMICA:ms-estrutura-academica}
+    docente: ${MS_DOCENTE:ms-docente}
+    discente: ${MS_DISCENTE:ms-discente}
+    disciplina: ${MS_DISCIPLINA:ms-disciplina}
+    monitoria: ${MS_MONITORIA:ms-monitoria}
+    relatorio: ${MS_RELATORIO:ms-relatorio}
+    auditoria: ${MS_AUDITORIA:ms-auditoria}
+
+management:
+  endpoint:
+    gateway:
+      enabled: true              # GET /actuator/gateway/routes mostra as rotas (bom para a apresentacao)
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
