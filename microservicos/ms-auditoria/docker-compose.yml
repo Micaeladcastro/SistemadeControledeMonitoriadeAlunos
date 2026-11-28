@@ -1,0 +1,17 @@
+# Banco exclusivo do ms-auditoria (cada microservico tem o seu banco).
+#   docker compose up -d        -> sobe o PostgreSQL na porta 5439
+#   docker compose down -v      -> apaga o banco para comecar do zero
+services:
+  postgres-ms-auditoria:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: auditoria_db
+      POSTGRES_USER: monitoria
+      POSTGRES_PASSWORD: monitoria
+    ports:
+      - "5439:5432"
+    volumes:
+      - pgdata-ms-auditoria:/var/lib/postgresql/data
+
+volumes:
+  pgdata-ms-auditoria:

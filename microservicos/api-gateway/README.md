@@ -22,10 +22,12 @@ Front-end ──► API Gateway :8080 ──► ms-autenticacao, ms-docente, ms-
    | `/api/docentes/**` | `ms-docente` |
    | `/api/discentes/**` | `ms-discente` |
    | `/api/disciplinas/**` | `ms-disciplina` |
-   | `/api/monitorias/**` | `ms-monitoria` |
-   | `/api/relatorios-monitoria/**` | `ms-relatorio` |
-   | `/api/relatorios/**` (PDFs, reescrito para `/relatorios/**`) | `ms-relatorio` |
-   | `/api/auditoria/**`, `/api/historico/**` | `ms-auditoria` |
+   | `/api/monitorias/**` | `ms-monitoria` (pelo orquestrador) |
+   | `/api/relatorios-monitoria/**` | `ms-relatorio` (pelo orquestrador) |
+   | `/api/relatorios/estrutura-academica`, `/docentes`, `/minhas-monitorias` | `ms-relatorio-gerencial` |
+   | `/api/relatorios/monitorias/{id}/final` (PDF 11.1) | `ms-relatorio` (pelo orquestrador) |
+   | `/api/auditoria/**` | `ms-auditoria` |
+   | `/api/historico/{ENTIDADE}/{id}` | o dono do cadastro, ex.: `/api/historico/CURSO/1` vira `/api/cursos/1/historico` no `ms-curso` |
 
    Os nomes podem ser trocados por variável de ambiente (`MS_DOCENTE=...` etc.) ou no `app.servicos`.
 2. **Segurança centralizada** (`AutenticacaoFilter`):
@@ -42,14 +44,21 @@ Front-end ──► API Gateway :8080 ──► ms-autenticacao, ms-docente, ms-
    | `X-Docente-Id` / `X-Discente-Id` | quando o usuário for docente/discente |
    | `X-Gateway-Key` | chave que prova que a requisição veio do Gateway |
    | `Authorization` | o token original |
-4. **Orquestração** (`orquestrador/`) das funcionalidades que envolvem mais de um microserviço. Os microserviços não se chamam entre si:
-   - `POST /api/docentes` e `POST /api/discentes`: cria o cadastro no ms-docente/ms-discente e depois o login
-     (login = matrícula) no ms-autenticacao. Se o login falhar, faz a **compensação** (inativa o cadastro criado).
-   - `PATCH /api/docentes|discentes/{id}/ativar` e `/inativar`: altera o status e sincroniza o login
-     (docente/discente inativo perde o acesso).
-5. **CORS** centralizado (só a origem do front) e erros padronizados `{status, erro, mensagem}`,
+4. **Orquestração** (`orquestrador/`) das funcionalidades que envolvem mais de um microserviço. Os microserviços
+   respondem ao orquestrador:
+   - **Cadastro de docente/discente** (`POST /api/docentes|discentes`): cria o cadastro no ms-docente/ms-discente e
+     depois o login (login = matrícula) no ms-autenticacao. Se o login falhar, faz a **compensação** (inativa o cadastro).
+   - **Ativar/inativar docente/discente**: altera o status e sincroniza o login (inativo perde o acesso).
+   - **Monitoria** (`/api/monitorias`): o docente é preenchido com o usuário logado. Antes de gravar no ms-monitoria,
+     confere no **ms-disciplina** que a disciplina existe, está ativa e é do docente, e no **ms-discente** que o
+     discente está ativo. Cada um vê só as suas monitorias, e só o docente responsável altera ou inativa.
+   - **Relatório da monitoria** (`/api/relatorios-monitoria`): consulta o **ms-monitoria** para garantir que só o
+     discente monitor cadastra e edita. A leitura e o PDF 11.1 ficam liberados para o discente, o docente responsável
+     e o administrador.
+5. **Auditoria** (`AuditoriaFilter`): toda requisição a `/api/**`, inclusive as negadas, é registrada no `ms-auditoria` de forma assíncrona.
+6. **CORS** centralizado (só a origem do front) e erros padronizados `{status, erro, mensagem}`,
    inclusive **503** quando um microserviço está fora do ar.
-6. `GET /actuator/gateway/routes` lista as rotas ativas (útil na apresentação).
+7. `GET /actuator/gateway/routes` lista as rotas ativas (útil na apresentação).
 
 ## Contrato para os microserviços do grupo
 

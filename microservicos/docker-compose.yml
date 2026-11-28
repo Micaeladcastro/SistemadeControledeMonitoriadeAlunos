@@ -53,6 +53,15 @@ services:
       postgres: { condition: service_healthy }
       service-discovery: { condition: service_healthy }
 
+  ms-centro-academico:
+    build: ./ms-centro-academico
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/centro_academico_db
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      service-discovery: { condition: service_healthy }
+
   ms-docente:
     build: ./ms-docente
     environment:
@@ -98,6 +107,22 @@ services:
 
   ms-relatorio:
     build: ./ms-relatorio
+    environment:
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      service-discovery: { condition: service_healthy }
+
+  ms-auditoria:
+    build: ./ms-auditoria
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/auditoria_db
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      service-discovery: { condition: service_healthy }
+
+  ms-relatorio-gerencial:
+    build: ./ms-relatorio-gerencial
     environment:
       EUREKA_URL: http://service-discovery:8761/eureka/
     depends_on:

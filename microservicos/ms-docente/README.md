@@ -14,7 +14,7 @@ O login do docente (login = matrícula) é criado e sincronizado pelo **orquestr
 
 ## Funcionalidades
 
-- Cadastrar, listar (filtros `?status=`), consultar e alterar. A matrícula é única.
+- Cadastrar, listar (filtros `?status=&centroAcademicoId=`), consultar e alterar. A matrícula é única.
 - Inativar e ativar com motivo obrigatório, gravando o histórico. Não tem DELETE: docente só é inativado, como no monolito.
 - `GET /api/docentes/me`: cadastro de docente do usuário logado (pelo login do token).
 - Acesso: somente **ADMINISTRADOR** (o `/me` é liberado para qualquer usuário logado).
@@ -24,7 +24,7 @@ O login do docente (login = matrícula) é criado e sincronizado pelo **orquestr
 
 | Método | Rota | Descrição |
 |---|---|---|
-| GET | `/api/docentes?status=` | Lista em ordem de nome |
+| GET | `/api/docentes?status=&centroAcademicoId=` | Lista em ordem de nome |
 | GET | `/api/docentes/me` | Cadastro do usuário logado |
 | GET | `/api/docentes/{id}` | Consulta |
 | POST | `/api/docentes` | Cadastra. Pelo Gateway, também cria o login |
@@ -43,7 +43,7 @@ POST /api/docentes
 ## Integração
 
 - Chama: `ms-centro-academico`: `GET /api/centros-academicos/{id}` e `GET /api/centros-academicos` (localizado pelo Eureka, repassando o token).
-- É chamado por: o **ms-disciplina** chama `GET /api/docentes/me` para descobrir o docente do usuário logado.
+- É chamado por: o **ms-centro-academico** (`GET /api/docentes?centroAcademicoId=`, regra de exclusão do CA) e o **ms-disciplina** chama `GET /api/docentes/me` para descobrir o docente do usuário logado.
 - Dado de teste (Flyway): `D0001` Professor Demonstracao (login `prof`), CA 1.
 
 ## Estrutura

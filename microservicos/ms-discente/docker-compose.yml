@@ -1,5 +1,5 @@
 # Banco exclusivo do ms-discente (cada microservico tem o seu banco).
-#   docker compose up -d        -> sobe o PostgreSQL na porta 5434
+#   docker compose up -d        -> sobe o PostgreSQL na porta 5438
 #   docker compose down -v      -> apaga o banco para comecar do zero
 services:
   postgres-ms-discente:
@@ -9,7 +9,7 @@ services:
       POSTGRES_USER: monitoria
       POSTGRES_PASSWORD: monitoria
     ports:
-      - "5434:5432"
+      - "5438:5432"
     volumes:
       - pgdata-ms-discente:/var/lib/postgresql/data
 

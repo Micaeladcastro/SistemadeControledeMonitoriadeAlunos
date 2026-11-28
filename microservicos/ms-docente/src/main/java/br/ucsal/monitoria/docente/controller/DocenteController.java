@@ -22,11 +22,12 @@ public class DocenteController {
         this.service = service;
     }
 
-    /** Filtro opcional: ?status=ATIVO|INATIVO */
+    /** Filtros opcionais: ?status=ATIVO|INATIVO e ?centroAcademicoId= (usado pelo ms-centro-academico) */
     @GetMapping
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public List<DocenteDto.Response> listar(@RequestParam(required = false) Status status) {
-        return service.listar(status);
+    public List<DocenteDto.Response> listar(@RequestParam(required = false) Status status,
+                                            @RequestParam(required = false) Long centroAcademicoId) {
+        return service.listar(status, centroAcademicoId);
     }
 
     /** Cadastro de docente do usuario logado (usado pelo ms-disciplina). */

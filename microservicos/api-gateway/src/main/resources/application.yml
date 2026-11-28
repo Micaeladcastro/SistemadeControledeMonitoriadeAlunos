@@ -55,7 +55,12 @@ spring:
           uri: lb://${app.servicos.relatorio}
           predicates:
             - Path=/api/relatorios-monitoria/**
-        # PDFs: o front chama /api/relatorios/... e o ms-relatorio atende em /relatorios/...
+        # PDFs gerenciais 5.1, 5.2 e 9.1 (compostos a partir de varios microservicos)
+        - id: relatorio-gerencial
+          uri: lb://${app.servicos.relatorio-gerencial}
+          predicates:
+            - Path=/api/relatorios/estrutura-academica,/api/relatorios/docentes,/api/relatorios/minhas-monitorias
+        # PDF 11.1: o front chama /api/relatorios/... e o ms-relatorio atende em /relatorios/...
         - id: relatorio-pdf
           uri: lb://${app.servicos.relatorio}
           predicates:
@@ -65,7 +70,57 @@ spring:
         - id: auditoria
           uri: lb://${app.servicos.auditoria}
           predicates:
-            - Path=/api/auditoria/**,/api/historico/**
+            - Path=/api/auditoria/**
+        # Historico de status (mesma rota do monolito: /api/historico/{ENTIDADE}/{id}),
+        # redirecionado para o microservico dono do cadastro
+        - id: historico-ies
+          uri: lb://${app.servicos.ies}
+          predicates:
+            - Path=/api/historico/IES/{id}
+          filters:
+            - SetPath=/api/ies/{id}/historico
+        - id: historico-centro-academico
+          uri: lb://${app.servicos.centro-academico}
+          predicates:
+            - Path=/api/historico/CENTRO_ACADEMICO/{id}
+          filters:
+            - SetPath=/api/centros-academicos/{id}/historico
+        - id: historico-curso
+          uri: lb://${app.servicos.curso}
+          predicates:
+            - Path=/api/historico/CURSO/{id}
+          filters:
+            - SetPath=/api/cursos/{id}/historico
+        - id: historico-docente
+          uri: lb://${app.servicos.docente}
+          predicates:
+            - Path=/api/historico/DOCENTE/{id}
+          filters:
+            - SetPath=/api/docentes/{id}/historico
+        - id: historico-discente
+          uri: lb://${app.servicos.discente}
+          predicates:
+            - Path=/api/historico/DISCENTE/{id}
+          filters:
+            - SetPath=/api/discentes/{id}/historico
+        - id: historico-disciplina
+          uri: lb://${app.servicos.disciplina}
+          predicates:
+            - Path=/api/historico/DISCIPLINA/{id}
+          filters:
+            - SetPath=/api/disciplinas/{id}/historico
+        - id: historico-monitoria
+          uri: lb://${app.servicos.monitoria}
+          predicates:
+            - Path=/api/historico/MONITORIA/{id}
+          filters:
+            - SetPath=/api/monitorias/{id}/historico
+        - id: historico-relatorio-monitoria
+          uri: lb://${app.servicos.relatorio}
+          predicates:
+            - Path=/api/historico/RELATORIO_MONITORIA/{id}
+          filters:
+            - SetPath=/api/relatorios-monitoria/{id}/historico
 
 eureka:
   client:
@@ -98,6 +153,7 @@ app:
     disciplina: ${MS_DISCIPLINA:ms-disciplina}
     monitoria: ${MS_MONITORIA:ms-monitoria}
     relatorio: ${MS_RELATORIO:ms-relatorio}
+    relatorio-gerencial: ${MS_RELATORIO_GERENCIAL:ms-relatorio-gerencial}
     auditoria: ${MS_AUDITORIA:ms-auditoria}
 
 management:

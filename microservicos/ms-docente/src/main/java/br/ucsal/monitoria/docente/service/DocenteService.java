@@ -31,11 +31,13 @@ public class DocenteService {
         this.centroAcademicoClient = centroAcademicoClient;
     }
 
-    /** Lista em ordem de nome. Filtro opcional por status (relatorio 5.2 do monolito). */
+    /** Lista em ordem de nome. Filtros opcionais: status (relatorio 5.2) e CA (regra de exclusao do CA). */
     @Transactional(readOnly = true)
-    public List<DocenteDto.Response> listar(Status status) {
+    public List<DocenteDto.Response> listar(Status status, Long centroAcademicoId) {
         var lista = repository.findAllByOrderByNomeAsc().stream()
-                .filter(d -> status == null || d.getStatus() == status).toList();
+                .filter(d -> status == null || d.getStatus() == status)
+                .filter(d -> centroAcademicoId == null || d.getCentroAcademicoId().equals(centroAcademicoId))
+                .toList();
         if (lista.isEmpty()) {
             return List.of();
         }

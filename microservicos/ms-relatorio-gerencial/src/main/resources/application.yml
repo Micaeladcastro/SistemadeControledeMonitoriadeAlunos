@@ -1,0 +1,43 @@
+server:
+  port: ${SERVER_PORT:8089}
+
+spring:
+  application:
+    name: ms-relatorio-gerencial   # nome usado no registro do Eureka e nas rotas da API Gateway
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+  jackson:
+    time-zone: America/Bahia
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  jwt:
+    # Precisa ser IGUAL ao segredo usado pelo ms-autenticacao para assinar os tokens
+    secret: ${JWT_SECRET:troque-este-segredo-por-um-valor-grande-e-aleatorio-123456}
+  # Nomes dos microservicos no Eureka (de onde vem os dados de cada PDF)
+  servicos:
+    ies: ${MS_IES:ms-ies}
+    centro-academico: ${MS_CENTRO_ACADEMICO:ms-centro-academico}
+    curso: ${MS_CURSO:ms-curso}
+    docente: ${MS_DOCENTE:ms-docente}
+    discente: ${MS_DISCENTE:ms-discente}
+    disciplina: ${MS_DISCIPLINA:ms-disciplina}
+    monitoria: ${MS_MONITORIA:ms-monitoria}
+    relatorio: ${MS_RELATORIO:ms-relatorio}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

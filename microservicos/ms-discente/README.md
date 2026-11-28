@@ -8,9 +8,9 @@ O login do discente (login = matrícula) é criado e sincronizado pelo **orquest
 | | |
 |---|---|
 | Nome no Eureka | `ms-discente` |
-| Porta padrão | `8083` |
-| Banco | PostgreSQL `discente_db` (porta 5434 no `docker-compose.yml`) |
-| Swagger | http://localhost:8083/swagger-ui.html |
+| Porta padrão | `8087` |
+| Banco | PostgreSQL `discente_db` (porta 5438 no `docker-compose.yml`) |
+| Swagger | http://localhost:8087/swagger-ui.html |
 
 ## Funcionalidades
 
@@ -64,7 +64,7 @@ src/main/java/br/ucsal/monitoria/discente
 ## Como rodar
 
 ```bash
-docker compose up -d          # PostgreSQL deste serviço (porta 5434)
+docker compose up -d          # PostgreSQL deste serviço (porta 5438)
 ./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
 ```
 

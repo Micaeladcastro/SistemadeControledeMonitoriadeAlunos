@@ -5,3 +5,5 @@ CREATE DATABASE disciplina_db;
 CREATE DATABASE docente_db;
 CREATE DATABASE discente_db;
 CREATE DATABASE ies_db;
+CREATE DATABASE centro_academico_db;
+CREATE DATABASE auditoria_db;

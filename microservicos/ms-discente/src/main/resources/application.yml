@@ -1,12 +1,12 @@
 server:
-  port: ${SERVER_PORT:8083}
+  port: ${SERVER_PORT:8087}
 
 spring:
   application:
     name: ms-discente        # nome usado no registro do Eureka e nas rotas da API Gateway (lb://ms-discente)
   datasource:
     # Banco exclusivo deste microservico (database per service)
-    url: ${DB_URL:jdbc:postgresql://localhost:5434/discente_db}
+    url: ${DB_URL:jdbc:postgresql://localhost:5438/discente_db}
     username: ${DB_USER:monitoria}
     password: ${DB_PASSWORD:monitoria}
   jpa:
