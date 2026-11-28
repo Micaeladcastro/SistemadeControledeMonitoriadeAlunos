@@ -1,0 +1,2 @@
+package monitoria;
+import org.springframework.data.jpa.repository.JpaRepository; public interface MonitoriaRepository extends JpaRepository<Monitoria,Long>{ boolean existsByDiscenteIdAndSemestreAndStatusAndIdNot(Long discenteId,String semestre,Status status,Long id); }

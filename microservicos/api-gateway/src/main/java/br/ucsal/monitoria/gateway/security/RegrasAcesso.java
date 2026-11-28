@@ -19,6 +19,7 @@ public class RegrasAcesso {
 
     public static final String ADMIN = "ADMINISTRADOR";
     public static final String COLABORADOR = "COLABORADOR";
+    public static final String USUARIO = "USUARIO";
 
     /** perfis vazio = basta estar autenticado. publica = nao exige token. */
     record Regra(HttpMethod metodo, List<PathPattern> caminhos, List<String> perfis, boolean publica) {
@@ -30,11 +31,23 @@ public class RegrasAcesso {
 
     private final List<Regra> regras = List.of(
             publica(HttpMethod.POST, "/api/auth/login"),
+            // Cadastro de docente/discente do usuario logado (usado pelo front e pelo ms-disciplina)
+            regra(HttpMethod.GET, List.of(), "/api/docentes/me", "/api/discentes/me"),
+            // PDF 9.1 (minhas monitorias): somente o docente
+            regra(HttpMethod.GET, List.of(COLABORADOR), "/api/relatorios/minhas-monitorias"),
             regra(null, List.of(ADMIN), "/api/usuarios/**", "/api/auditoria/**", "/api/docentes/**",
                     "/api/relatorios/estrutura-academica", "/api/relatorios/docentes"),
             regra(HttpMethod.GET, List.of(), "/api/ies/**", "/api/centros-academicos/**", "/api/cursos/**"),
             regra(null, List.of(ADMIN), "/api/ies/**", "/api/centros-academicos/**", "/api/cursos/**"),
             regra(null, List.of(ADMIN, COLABORADOR), "/api/discentes/**", "/api/disciplinas/**", "/api/historico/**"),
+            // ms-monitoria e ms-relatorio nao tem seguranca propria: a escrita e controlada aqui
+            regra(HttpMethod.POST, List.of(ADMIN, COLABORADOR), "/api/monitorias/**"),
+            regra(HttpMethod.PUT, List.of(ADMIN, COLABORADOR), "/api/monitorias/**"),
+            regra(HttpMethod.PATCH, List.of(ADMIN, COLABORADOR), "/api/monitorias/**"),
+            // Relatorio da monitoria: somente o discente (monitor) cadastra e edita
+            regra(HttpMethod.POST, List.of(USUARIO), "/api/relatorios-monitoria/**"),
+            regra(HttpMethod.PUT, List.of(USUARIO), "/api/relatorios-monitoria/**"),
+            regra(HttpMethod.PATCH, List.of(USUARIO, ADMIN), "/api/relatorios-monitoria/**"),
             regra(null, List.of(), "/api/**"));
 
     public Optional<Regra> encontrar(HttpMethod metodo, String caminho) {

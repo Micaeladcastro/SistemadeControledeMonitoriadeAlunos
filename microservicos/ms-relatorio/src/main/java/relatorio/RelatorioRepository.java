@@ -1,0 +1,2 @@
+package relatorio;
+import org.springframework.data.jpa.repository.JpaRepository; import java.util.*; public interface RelatorioRepository extends JpaRepository<RelatorioMonitoria,Long>{ Optional<RelatorioMonitoria> findByMonitoriaId(Long id); }

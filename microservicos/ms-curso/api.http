@@ -1,0 +1,86 @@
+### Testes do ms-curso (extensao REST Client do VS Code)
+# 1) Faca login no ms-auth pela API Gateway e copie o token para @token.
+# 2) Para testar direto no servico, troque @base por http://localhost:8084
+
+@base = http://localhost:8080
+@token = COLE_O_TOKEN_AQUI
+
+### Login como administrador (ms-auth, via Gateway)
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"login": "admin", "senha": "admin123"}
+
+### Listar cursos (siglas do CA e da IES vem do ms-centro-academico)
+GET {{base}}/api/cursos
+Authorization: Bearer {{token}}
+
+### Cursos do CA 1 (CCET)
+GET {{base}}/api/cursos?centroAcademicoId=1
+Authorization: Bearer {{token}}
+
+### Buscar curso 1 (ES)
+GET {{base}}/api/cursos/1
+Authorization: Bearer {{token}}
+
+### Cadastrar curso no CCET (o servico consulta o ms-centro-academico para validar o CA)
+POST {{base}}/api/cursos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "sigla": "SI",
+  "descricao": "Bacharelado em Sistemas de Informacao",
+  "centroAcademicoId": 1,
+  "turnos": ["MATUTINO", "NOTURNO"],
+  "coordenador": "Coordenador(a) SI"
+}
+
+### Sem turno -> 400
+POST {{base}}/api/cursos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"sigla": "X", "descricao": "X", "centroAcademicoId": 1, "turnos": [], "coordenador": "C"}
+
+### CA inexistente -> 404
+POST {{base}}/api/cursos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"sigla": "X", "descricao": "X", "centroAcademicoId": 999, "turnos": ["NOTURNO"], "coordenador": "C"}
+
+### Alterar curso 6
+PUT {{base}}/api/cursos/6
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "sigla": "SI",
+  "descricao": "Bacharelado em Sistemas de Informacao",
+  "centroAcademicoId": 1,
+  "turnos": ["NOTURNO"],
+  "coordenador": "Novo(a) Coordenador(a) SI"
+}
+
+### Inativar curso 6 (motivo obrigatorio)
+PATCH {{base}}/api/cursos/6/inativar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"motivo": "Curso descontinuado"}
+
+### Ativar curso 6 (o CA precisa estar ativo)
+PATCH {{base}}/api/cursos/6/ativar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"motivo": "Curso reaberto"}
+
+### Historico de status do curso 6
+GET {{base}}/api/cursos/6/historico
+Authorization: Bearer {{token}}
+
+### Excluir curso 6 (ja tem historico) -> 422 pedindo para inativar
+DELETE {{base}}/api/cursos/6
+Authorization: Bearer {{token}}

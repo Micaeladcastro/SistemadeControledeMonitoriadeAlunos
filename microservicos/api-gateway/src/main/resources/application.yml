@@ -23,10 +23,18 @@ spring:
           uri: lb://${app.servicos.autenticacao}
           predicates:
             - Path=/api/auth/**,/api/usuarios/**
-        - id: estrutura-academica
-          uri: lb://${app.servicos.estrutura-academica}
+        - id: ies
+          uri: lb://${app.servicos.ies}
           predicates:
-            - Path=/api/ies/**,/api/centros-academicos/**,/api/cursos/**
+            - Path=/api/ies/**
+        - id: centro-academico
+          uri: lb://${app.servicos.centro-academico}
+          predicates:
+            - Path=/api/centros-academicos/**
+        - id: curso
+          uri: lb://${app.servicos.curso}
+          predicates:
+            - Path=/api/cursos/**
         - id: docente
           uri: lb://${app.servicos.docente}
           predicates:
@@ -42,11 +50,18 @@ spring:
         - id: monitoria
           uri: lb://${app.servicos.monitoria}
           predicates:
-            - Path=/api/monitorias/**,/api/relatorios-monitoria/**
-        - id: relatorio
+            - Path=/api/monitorias/**
+        - id: relatorio-monitoria
+          uri: lb://${app.servicos.relatorio}
+          predicates:
+            - Path=/api/relatorios-monitoria/**
+        # PDFs: o front chama /api/relatorios/... e o ms-relatorio atende em /relatorios/...
+        - id: relatorio-pdf
           uri: lb://${app.servicos.relatorio}
           predicates:
             - Path=/api/relatorios/**
+          filters:
+            - RewritePath=/api/relatorios/(?<resto>.*), /relatorios/${resto}
         - id: auditoria
           uri: lb://${app.servicos.auditoria}
           predicates:
@@ -75,7 +90,9 @@ app:
   # Nomes dos microservicos no Eureka (spring.application.name de cada um)
   servicos:
     autenticacao: ${MS_AUTENTICACAO:ms-autenticacao}
-    estrutura-academica: ${MS_ESTRUTURA_ACADEMICA:ms-estrutura-academica}
+    ies: ${MS_IES:ms-ies}
+    centro-academico: ${MS_CENTRO_ACADEMICO:ms-centro-academico}
+    curso: ${MS_CURSO:ms-curso}
     docente: ${MS_DOCENTE:ms-docente}
     discente: ${MS_DISCENTE:ms-discente}
     disciplina: ${MS_DISCIPLINA:ms-disciplina}

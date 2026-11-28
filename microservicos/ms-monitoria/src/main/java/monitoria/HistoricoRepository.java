@@ -1,0 +1,2 @@
+package monitoria;
+import org.springframework.data.jpa.repository.JpaRepository; import java.util.*; public interface HistoricoRepository extends JpaRepository<HistoricoStatus,Long>{ List<HistoricoStatus> findByEntidadeIdOrderByDataHoraDesc(Long id); }

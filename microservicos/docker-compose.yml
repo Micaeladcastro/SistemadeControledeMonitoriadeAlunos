@@ -1,18 +1,18 @@
-# Sobe Eureka + ms-autenticacao + API Gateway (com o banco do ms-autenticacao).
-# Os tres projetos precisam estar lado a lado nesta pasta (cada um no seu repositorio).
+# Sobe o sistema inteiro (os projetos precisam estar lado a lado nesta pasta):
 #   docker compose up --build
-# Os microservicos dos colegas se registram no Eureka em http://localhost:8761/eureka/
+# Front-end / Postman: http://localhost:8080 (API Gateway)   Painel do Eureka: http://localhost:8761
 services:
-  postgres-auth:
+  postgres:
     image: postgres:16
     environment:
-      POSTGRES_DB: monitoria_auth
       POSTGRES_USER: monitoria
       POSTGRES_PASSWORD: monitoria
+      POSTGRES_DB: monitoria
     volumes:
-      - pgauth:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U monitoria -d monitoria_auth"]
+      test: ["CMD-SHELL", "pg_isready -U monitoria"]
       interval: 3s
       retries: 20
 
@@ -25,17 +25,6 @@ services:
       interval: 5s
       retries: 30
 
-  ms-autenticacao:
-    build: ./ms-autenticacao
-    environment:
-      DB_URL: jdbc:postgresql://postgres-auth:5432/monitoria_auth
-      EUREKA_URL: http://service-discovery:8761/eureka/
-    depends_on:
-      postgres-auth:
-        condition: service_healthy
-      service-discovery:
-        condition: service_healthy
-
   api-gateway:
     build: ./api-gateway
     environment:
@@ -46,5 +35,64 @@ services:
       service-discovery:
         condition: service_healthy
 
+  ms-autenticacao:
+    build: ./ms-autenticacao
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/monitoria_auth
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      service-discovery: { condition: service_healthy }
+
+  ms-docente:
+    build: ./ms-docente
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/docente_db
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      service-discovery: { condition: service_healthy }
+
+  ms-discente:
+    build: ./ms-discente
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/discente_db
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      service-discovery: { condition: service_healthy }
+
+  ms-curso:
+    build: ./ms-curso
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/curso_db
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      service-discovery: { condition: service_healthy }
+
+  ms-disciplina:
+    build: ./ms-disciplina
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/disciplina_db
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      service-discovery: { condition: service_healthy }
+
+  ms-monitoria:
+    build: ./ms-monitoria
+    environment:
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      service-discovery: { condition: service_healthy }
+
+  ms-relatorio:
+    build: ./ms-relatorio
+    environment:
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      service-discovery: { condition: service_healthy }
+
 volumes:
-  pgauth:
+  pgdata:

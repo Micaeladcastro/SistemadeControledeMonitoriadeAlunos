@@ -16,12 +16,15 @@ Front-end ──► API Gateway :8080 ──► ms-autenticacao, ms-docente, ms-
    | Caminho | Microserviço (Eureka) |
    |---|---|
    | `/api/auth/**`, `/api/usuarios/**` | `ms-autenticacao` |
-   | `/api/ies/**`, `/api/centros-academicos/**`, `/api/cursos/**` | `ms-estrutura-academica` |
+   | `/api/ies/**` | `ms-ies` |
+   | `/api/centros-academicos/**` | `ms-centro-academico` |
+   | `/api/cursos/**` | `ms-curso` |
    | `/api/docentes/**` | `ms-docente` |
    | `/api/discentes/**` | `ms-discente` |
    | `/api/disciplinas/**` | `ms-disciplina` |
-   | `/api/monitorias/**`, `/api/relatorios-monitoria/**` | `ms-monitoria` |
-   | `/api/relatorios/**` (PDFs) | `ms-relatorio` |
+   | `/api/monitorias/**` | `ms-monitoria` |
+   | `/api/relatorios-monitoria/**` | `ms-relatorio` |
+   | `/api/relatorios/**` (PDFs, reescrito para `/relatorios/**`) | `ms-relatorio` |
    | `/api/auditoria/**`, `/api/historico/**` | `ms-auditoria` |
 
    Os nomes podem ser trocados por variável de ambiente (`MS_DOCENTE=...` etc.) ou no `app.servicos`.

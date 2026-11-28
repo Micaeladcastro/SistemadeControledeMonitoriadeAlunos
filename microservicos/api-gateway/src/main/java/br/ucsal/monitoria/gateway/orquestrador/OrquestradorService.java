@@ -82,7 +82,8 @@ public class OrquestradorService {
                                 servico + " nao retornou id/matricula do cadastro criado"));
                     }
                     long id = criado.get("id").asLong();
-                    String matricula = criado.get("matricula").asText();
+                    String matricula = criado.hasNonNull("login") ? criado.get("login").asText()
+                            : criado.get("matricula").asText();
 
                     ObjectNode login = objectMapper.createObjectNode()
                             .put("login", matricula)
@@ -135,7 +136,9 @@ public class OrquestradorService {
                         log.warn("{} nao retornou a matricula; login nao sincronizado", servico);
                         return Mono.just(cadastro);
                     }
-                    String login = atualizado.get("matricula").asText();
+                    // O login vem no cadastro (ex.: "prof"); se o servico nao informar, login = matricula
+                    String login = atualizado.hasNonNull("login") ? atualizado.get("login").asText()
+                            : atualizado.get("matricula").asText();
                     String sync = objectMapper.createObjectNode()
                             .put("perfil", tipo.perfil).put("ativo", ativar).toString();
                     return chamar(HttpMethod.PATCH, msAutenticacao, "/internal/usuarios/" + login + "/sincronizar-ativo",
