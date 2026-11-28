@@ -44,6 +44,15 @@ services:
       postgres: { condition: service_healthy }
       service-discovery: { condition: service_healthy }
 
+  ms-ies:
+    build: ./ms-ies
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/ies_db
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      service-discovery: { condition: service_healthy }
+
   ms-docente:
     build: ./ms-docente
     environment:

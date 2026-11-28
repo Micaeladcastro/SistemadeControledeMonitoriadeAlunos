@@ -1,12 +1,12 @@
 server:
-  port: ${SERVER_PORT:8082}
+  port: ${SERVER_PORT:8086}
 
 spring:
   application:
     name: ms-docente        # nome usado no registro do Eureka e nas rotas da API Gateway (lb://ms-docente)
   datasource:
     # Banco exclusivo deste microservico (database per service)
-    url: ${DB_URL:jdbc:postgresql://localhost:5433/docente_db}
+    url: ${DB_URL:jdbc:postgresql://localhost:5437/docente_db}
     username: ${DB_USER:monitoria}
     password: ${DB_PASSWORD:monitoria}
   jpa:

@@ -1,0 +1,47 @@
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: ms-ies            # nome usado no registro do Eureka e nas rotas da API Gateway (lb://ms-ies)
+  datasource:
+    # Banco exclusivo deste microservico (database per service)
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/ies_db}
+    username: ${DB_USER:monitoria}
+    password: ${DB_PASSWORD:monitoria}
+  jpa:
+    hibernate:
+      ddl-auto: validate    # o schema e criado pelo Flyway (src/main/resources/db/migration)
+    open-in-view: false
+  flyway:
+    enabled: true
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+  jackson:
+    time-zone: America/Bahia
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+app:
+  jwt:
+    # Precisa ser IGUAL ao segredo usado pelo ms-auth para assinar os tokens
+    secret: ${JWT_SECRET:troque-este-segredo-por-um-valor-grande-e-aleatorio-123456}
+  servicos:
+    # "ms-centro-academico" e o nome registrado no Eureka; o @LoadBalanced descobre host e porta
+    centro-academico-url: ${CENTRO_ACADEMICO_URL:http://ms-centro-academico}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

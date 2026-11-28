@@ -1,6 +1,8 @@
 #!/bin/bash
 # Teste de ponta a ponta do sistema inteiro, sempre pelo API Gateway (precisa de curl e python3).
 # Rode com todos os servicos no ar e bancos recem-criados:  ./teste-integracao.sh
+# IMPORTANTE: espere ~1 minuto depois de subir tudo. Cada servico demora ate 30s para baixar a lista do
+# Eureka; antes disso as chamadas entre servicos respondem 503 ("servico indisponivel").
 G=${GATEWAY:-http://localhost:8080}
 K="X-Frontend-Key: ${FRONTEND_KEY:-monitoria-frontend-dev-key}"
 J="Content-Type: application/json"
@@ -26,6 +28,12 @@ verifica "login com senha errada" 401 "" POST /api/auth/login '{"login":"admin",
 verifica "dados do usuario logado" 200 "$TP" GET /api/auth/me
 verifica "sem token" 401 "" GET /api/cursos
 verifica "professor nao lista usuarios" 403 "$TP" GET /api/usuarios
+
+echo "== IES (ms-ies)"
+verifica "aluno lista IES" 200 "$TU" GET /api/ies
+verifica "professor nao cadastra IES" 403 "$TP" POST /api/ies '{}'
+verifica "admin cadastra IES" 201 "$TA" POST /api/ies '{"sigla":"UNEB","nome":"Universidade do Estado da Bahia","email":"contato@uneb.br","telefone":"71 3117","reitor":"Reitor UNEB","proReitorias":[{"nome":"Pro-Reitoria de Graduacao","nomeado":"Fulano"}]}'
+verifica "IES com sigla repetida" 422 "$TA" POST /api/ies '{"sigla":"UNEB","nome":"Outra","email":"o@uneb.br","telefone":"71","reitor":"X"}'
 
 echo "== Cursos (ms-curso)"
 verifica "aluno lista cursos" 200 "$TU" GET /api/cursos

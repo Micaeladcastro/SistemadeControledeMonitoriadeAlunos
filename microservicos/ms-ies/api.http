@@ -1,0 +1,86 @@
+### Testes do ms-ies (extensao REST Client do VS Code)
+# 1) Faca login no ms-auth pela API Gateway e copie o token para @token.
+# 2) Para testar direto no servico, troque @base por http://localhost:8082
+
+@base = http://localhost:8080
+@token = COLE_O_TOKEN_AQUI
+
+### Login (ms-auth, via Gateway)
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"login": "admin", "senha": "admin123"}
+
+### Listar IES
+GET {{base}}/api/ies
+Authorization: Bearer {{token}}
+
+### Listar somente as ativas
+GET {{base}}/api/ies?status=ATIVO
+Authorization: Bearer {{token}}
+
+### Buscar IES 1 (UCSAL)
+GET {{base}}/api/ies/1
+Authorization: Bearer {{token}}
+
+### Cadastrar IES (UCB)
+POST {{base}}/api/ies
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "sigla": "UCB",
+  "nome": "Universidade Catolica de Brasilia",
+  "email": "contato@ucb.br",
+  "telefone": "(61) 3356-9000",
+  "reitor": "Reitor UCB",
+  "proReitorias": [
+    {"nome": "Pro-Reitoria de Graduacao", "nomeado": "Pro-Reitor(a) de Graduacao UCB", "dataNomeacao": "2025-02-01"}
+  ]
+}
+
+### Sigla repetida -> 422
+POST {{base}}/api/ies
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"sigla": "UCSAL", "nome": "Outra", "email": "x@x.br", "telefone": "1", "reitor": "R"}
+
+### Alterar IES 3
+PUT {{base}}/api/ies/3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "sigla": "UCB",
+  "nome": "Universidade Catolica de Brasilia",
+  "email": "contato@ucb.br",
+  "telefone": "(61) 3356-9000",
+  "reitor": "Novo Reitor UCB",
+  "proReitorias": [
+    {"nome": "Pro-Reitoria de Graduacao", "nomeado": "Fulana", "dataNomeacao": "2025-02-01"},
+    {"nome": "Pro-Reitoria de Pesquisa", "nomeado": "Beltrano", "dataNomeacao": "2025-03-01"}
+  ]
+}
+
+### Inativar IES 3 (motivo obrigatorio)
+PATCH {{base}}/api/ies/3/inativar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"motivo": "Encerramento do convenio"}
+
+### Ativar IES 3
+PATCH {{base}}/api/ies/3/ativar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"motivo": "Convenio renovado"}
+
+### Historico de status da IES 3
+GET {{base}}/api/ies/3/historico
+Authorization: Bearer {{token}}
+
+### Excluir IES 1 (tem Centros Academicos) -> 422 pedindo para inativar
+DELETE {{base}}/api/ies/1
+Authorization: Bearer {{token}}

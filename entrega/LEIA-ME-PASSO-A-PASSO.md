@@ -1,12 +1,13 @@
 # Passo a passo do sistema completo (bem simples)
 
-Juntei o seu trabalho com o dos colegas. Agora são **9 projetos**, e cada um tem o seu `.zip`.
+Juntei o seu trabalho com o dos colegas. Agora são **10 projetos**, e cada um tem o seu `.zip`.
 
 | Arquivo | O que é | De quem |
 |---|---|---|
 | `monitoria-service-discovery.zip` | **Eureka**: a "lista telefônica" onde todo serviço se cadastra | você |
 | `monitoria-api-gateway.zip` | **Gateway**: a "portaria", a única entrada do sistema | você |
 | `monitoria-ms-autenticacao.zip` | Login, senha, usuários e perfis | você |
+| `monitoria-ms-ies.zip` | Cadastro de IES (instituições) | colega |
 | `monitoria-ms-docente.zip` | Cadastro de docentes | colega (reescrito, veja abaixo) |
 | `monitoria-ms-discente.zip` | Cadastro de discentes | colega (reescrito, veja abaixo) |
 | `monitoria-ms-curso.zip` | Cadastro de cursos | colega |
@@ -15,7 +16,7 @@ Juntei o seu trabalho com o dos colegas. Agora são **9 projetos**, e cada um te
 | `monitoria-ms-relatorio.zip` | Relatório da monitoria e PDF | colega (pequeno ajuste) |
 | `sistema-completo.zip` | Tudo junto numa pasta só, para rodar | n/a |
 
-**Ainda faltam:** `ms-ies`, `ms-centro-academico` e `ms-auditoria`. O **ms-curso** e o **ms-docente** dependem do
+**Ainda faltam:** `ms-centro-academico` e `ms-auditoria`. O **ms-ies**, o **ms-curso** e o **ms-docente** dependem do
 **ms-centro-academico**: sem ele, cadastrar curso ou docente dá erro 503. Quando chegar, me envie que eu encaixo.
 
 ---
@@ -62,7 +63,8 @@ O mais fácil é usar o **Docker Desktop**:
 docker compose up --build
 ```
 
-A primeira vez demora alguns minutos. Depois:
+A primeira vez demora alguns minutos. **Depois que tudo subir, espere mais 1 minuto**: cada serviço leva até 30
+segundos para "achar" os outros no Eureka, e antes disso pode aparecer o erro 503 ("serviço indisponível"). Depois:
 - **http://localhost:8761**: painel do Eureka. Devem aparecer todos os serviços.
 - **http://localhost:8080**: o Gateway. É para onde o front-end e o Postman apontam.
 
@@ -80,8 +82,9 @@ Usuários prontos: `admin/admin123`, `prof/prof123`, `aluno/aluno123`.
 ./teste-integracao.sh
 ```
 
-São 37 verificações, e no meu teste deram **37 OK**. Ele testa:
+São 41 verificações, e no meu teste deram **41 OK**. Ele testa:
 - login e permissões;
+- IES;
 - cursos e disciplinas;
 - docentes e discentes, com a criação do login;
 - monitorias, incluindo a regra dos 50 minutos;

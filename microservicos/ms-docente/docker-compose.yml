@@ -1,5 +1,5 @@
 # Banco exclusivo do ms-docente (cada microservico tem o seu banco).
-#   docker compose up -d        -> sobe o PostgreSQL na porta 5433
+#   docker compose up -d        -> sobe o PostgreSQL na porta 5437
 #   docker compose down -v      -> apaga o banco para comecar do zero
 services:
   postgres-ms-docente:
@@ -9,7 +9,7 @@ services:
       POSTGRES_USER: monitoria
       POSTGRES_PASSWORD: monitoria
     ports:
-      - "5433:5432"
+      - "5437:5432"
     volumes:
       - pgdata-ms-docente:/var/lib/postgresql/data
 

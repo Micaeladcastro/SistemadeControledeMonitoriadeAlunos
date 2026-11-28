@@ -8,9 +8,9 @@ O login do docente (login = matrícula) é criado e sincronizado pelo **orquestr
 | | |
 |---|---|
 | Nome no Eureka | `ms-docente` |
-| Porta padrão | `8082` |
-| Banco | PostgreSQL `docente_db` (porta 5433 no `docker-compose.yml`) |
-| Swagger | http://localhost:8082/swagger-ui.html |
+| Porta padrão | `8086` |
+| Banco | PostgreSQL `docente_db` (porta 5437 no `docker-compose.yml`) |
+| Swagger | http://localhost:8086/swagger-ui.html |
 
 ## Funcionalidades
 
@@ -64,7 +64,7 @@ src/main/java/br/ucsal/monitoria/docente
 ## Como rodar
 
 ```bash
-docker compose up -d          # PostgreSQL deste serviço (porta 5433)
+docker compose up -d          # PostgreSQL deste serviço (porta 5437)
 ./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
 ```
 
