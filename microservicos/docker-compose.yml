@@ -1,0 +1,132 @@
+# Sobe o sistema inteiro (os projetos precisam estar lado a lado nesta pasta):
+#   docker compose up --build
+# Front-end / Postman: http://localhost:8080 (API Gateway)   Painel do Eureka: http://localhost:8761
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: monitoria
+      POSTGRES_PASSWORD: monitoria
+      POSTGRES_DB: monitoria
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U monitoria"]
+      interval: 3s
+      retries: 20
+
+  service-discovery:
+    build: ./service-discovery
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8761'"]
+      interval: 5s
+      retries: 30
+
+  api-gateway:
+    build: ./api-gateway
+    environment:
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    ports:
+      - "8080:8080"
+    depends_on:
+      service-discovery:
+        condition: service_healthy
+
+  ms-autenticacao:
+    build: ./ms-autenticacao
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/monitoria_auth
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      service-discovery: { condition: service_healthy }
+
+  ms-ies:
+    build: ./ms-ies
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/ies_db
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      service-discovery: { condition: service_healthy }
+
+  ms-centro-academico:
+    build: ./ms-centro-academico
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/centro_academico_db
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      service-discovery: { condition: service_healthy }
+
+  ms-docente:
+    build: ./ms-docente
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/docente_db
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      service-discovery: { condition: service_healthy }
+
+  ms-discente:
+    build: ./ms-discente
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/discente_db
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      service-discovery: { condition: service_healthy }
+
+  ms-curso:
+    build: ./ms-curso
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/curso_db
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      service-discovery: { condition: service_healthy }
+
+  ms-disciplina:
+    build: ./ms-disciplina
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/disciplina_db
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      service-discovery: { condition: service_healthy }
+
+  ms-monitoria:
+    build: ./ms-monitoria
+    environment:
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      service-discovery: { condition: service_healthy }
+
+  ms-relatorio:
+    build: ./ms-relatorio
+    environment:
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      service-discovery: { condition: service_healthy }
+
+  ms-auditoria:
+    build: ./ms-auditoria
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/auditoria_db
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      postgres: { condition: service_healthy }
+      service-discovery: { condition: service_healthy }
+
+  ms-relatorio-gerencial:
+    build: ./ms-relatorio-gerencial
+    environment:
+      EUREKA_URL: http://service-discovery:8761/eureka/
+    depends_on:
+      service-discovery: { condition: service_healthy }
+
+volumes:
+  pgdata:

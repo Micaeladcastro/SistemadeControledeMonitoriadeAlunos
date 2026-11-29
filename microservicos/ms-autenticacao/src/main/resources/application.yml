@@ -1,0 +1,53 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: ms-autenticacao        # nome usado pelo Gateway: lb://ms-autenticacao
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/monitoria_auth}
+    username: ${DB_USER:monitoria}
+    password: ${DB_PASSWORD:monitoria}
+  jpa:
+    hibernate:
+      ddl-auto: validate         # o schema e criado pelo Flyway
+    open-in-view: false
+  flyway:
+    enabled: true
+  web:
+    locale: pt_BR
+    locale-resolver: fixed
+  jackson:
+    time-zone: America/Bahia
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+app:
+  # Chave que somente o API Gateway envia (header X-Gateway-Key). Vazia = desligado.
+  gateway-key: ${GATEWAY_KEY:monitoria-gateway-dev-key}
+  jwt:
+    # O MESMO segredo precisa estar configurado no API Gateway (minimo 32 caracteres)
+    secret: ${JWT_SECRET:troque-este-segredo-por-um-valor-grande-e-aleatorio-123456}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:480}
+  seed:
+    admin-login: ${ADMIN_LOGIN:admin}
+    admin-password: ${ADMIN_PASSWORD:admin123}
+    # prof/prof123 (docente id 1) e aluno/aluno123 (discente id 1), iguais ao monolito
+    demo-users: ${SEED_DEMO_USERS:true}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

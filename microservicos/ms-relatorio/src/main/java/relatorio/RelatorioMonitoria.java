@@ -1,0 +1,3 @@
+package relatorio;
+import jakarta.persistence.*; import lombok.*; import java.time.*; import java.util.*;
+@Entity @Getter @Setter @NoArgsConstructor public class RelatorioMonitoria { @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id; @Column(unique=true,nullable=false) private Long monitoriaId; @Enumerated(EnumType.STRING) private TipoMonitoria tipo; private String localAtuacao; @Lob private String ocorrencias; @Lob private String consideracoesFinais; @ElementCollection(fetch=FetchType.EAGER) @OrderBy("data ASC") private List<RegistroFrequencia> frequencia=new ArrayList<>(); private LocalDateTime dataCadastro=LocalDateTime.now(); @Enumerated(EnumType.STRING) private Status status=Status.ATIVO; }

@@ -1,0 +1,81 @@
+### Testes do ms-centro-academico (extensao REST Client do VS Code)
+# 1) Faca login no ms-auth pela API Gateway e copie o token para @token.
+# 2) Para testar direto no servico, troque @base por http://localhost:8083
+
+@base = http://localhost:8080
+@token = COLE_O_TOKEN_AQUI
+
+### Login (ms-auth, via Gateway)
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"login": "admin", "senha": "admin123"}
+
+### Listar CAs (iesSigla vem do ms-ies)
+GET {{base}}/api/centros-academicos
+Authorization: Bearer {{token}}
+
+### Listar CAs da IES 1 (UCSAL)
+GET {{base}}/api/centros-academicos?iesId=1
+Authorization: Bearer {{token}}
+
+### Buscar CA 1 (CCET)
+GET {{base}}/api/centros-academicos/1
+Authorization: Bearer {{token}}
+
+### Cadastrar CA na UCSAL (o servico consulta o ms-ies para validar a IES)
+POST {{base}}/api/centros-academicos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "sigla": "CEDU",
+  "nome": "Centro de Educacao",
+  "email": "cedu@ucsal.br",
+  "telefone": "(71) 3203-8802",
+  "coordenador": "Coordenador(a) CEDU",
+  "iesId": 1
+}
+
+### IES inexistente -> 404
+POST {{base}}/api/centros-academicos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"sigla": "X", "nome": "X", "email": "x@x.br", "telefone": "1", "coordenador": "C", "iesId": 999}
+
+### Alterar CA 3
+PUT {{base}}/api/centros-academicos/3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "sigla": "CEDU",
+  "nome": "Centro de Educacao e Humanidades",
+  "email": "cedu@ucsal.br",
+  "telefone": "(71) 3203-8802",
+  "coordenador": "Novo(a) Coordenador(a)",
+  "iesId": 1
+}
+
+### Inativar CA 3 (motivo obrigatorio)
+PATCH {{base}}/api/centros-academicos/3/inativar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"motivo": "Reestruturacao academica"}
+
+### Ativar CA 3 (a IES precisa estar ativa)
+PATCH {{base}}/api/centros-academicos/3/ativar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"motivo": "Retorno das atividades"}
+
+### Historico de status do CA 3
+GET {{base}}/api/centros-academicos/3/historico
+Authorization: Bearer {{token}}
+
+### Excluir CA 3 (ja tem historico) -> 422 pedindo para inativar
+DELETE {{base}}/api/centros-academicos/3
+Authorization: Bearer {{token}}

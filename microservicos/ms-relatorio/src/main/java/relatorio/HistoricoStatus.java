@@ -1,0 +1,3 @@
+package relatorio;
+import jakarta.persistence.*; import java.time.*; import lombok.*;
+@Entity @Getter @Setter @NoArgsConstructor public class HistoricoStatus { @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id; private Long entidadeId; @Enumerated(EnumType.STRING) private Status statusAnterior; @Enumerated(EnumType.STRING) private Status statusNovo; private String motivo; private LocalDateTime dataHora=LocalDateTime.now(); public HistoricoStatus(Long id,Status anterior,Status novo,String motivo){this.entidadeId=id;this.statusAnterior=anterior;this.statusNovo=novo;this.motivo=motivo;} }

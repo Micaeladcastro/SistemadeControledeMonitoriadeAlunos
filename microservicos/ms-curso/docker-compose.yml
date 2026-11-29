@@ -1,0 +1,17 @@
+# Banco exclusivo do ms-curso (cada microservico tem o seu banco).
+#   docker compose up -d        -> sobe o PostgreSQL na porta 5435
+#   docker compose down -v      -> apaga o banco para comecar do zero
+services:
+  postgres-ms-curso:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: curso_db
+      POSTGRES_USER: monitoria
+      POSTGRES_PASSWORD: monitoria
+    ports:
+      - "5435:5432"
+    volumes:
+      - pgdata-ms-curso:/var/lib/postgresql/data
+
+volumes:
+  pgdata-ms-curso:

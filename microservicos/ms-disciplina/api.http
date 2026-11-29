@@ -1,0 +1,86 @@
+### Testes do ms-disciplina (extensao REST Client do VS Code)
+# 1) Faca login como docente (prof/prof123) pela API Gateway e copie o token para @token.
+#    Faca tambem login como admin e guarde em @tokenAdmin para ver todas as disciplinas.
+# 2) Para testar direto no servico, troque @base por http://localhost:8085
+
+@base = http://localhost:8080
+@token = COLE_O_TOKEN_DO_PROF_AQUI
+@tokenAdmin = COLE_O_TOKEN_DO_ADMIN_AQUI
+
+### Login como docente (COLABORADOR)
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"login": "prof", "senha": "prof123"}
+
+### Login como administrador
+POST {{base}}/api/auth/login
+Content-Type: application/json
+
+{"login": "admin", "senha": "admin123"}
+
+### Cadastrar disciplina no curso 1 (ES); o docente e o usuario logado (consultado no ms-docente)
+POST {{base}}/api/disciplinas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"sigla": "ARQ", "descricao": "Arquitetura de Software", "cursoId": 1, "cargaHoraria": 60}
+
+### Outra disciplina no curso 3 (ADS)
+POST {{base}}/api/disciplinas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"sigla": "BD", "descricao": "Banco de Dados", "cursoId": 3, "cargaHoraria": 80}
+
+### Carga horaria invalida -> 400
+POST {{base}}/api/disciplinas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"sigla": "X", "descricao": "X", "cursoId": 1, "cargaHoraria": 0}
+
+### Minhas disciplinas (o docente ve so as dele)
+GET {{base}}/api/disciplinas
+Authorization: Bearer {{token}}
+
+### Todas as disciplinas (administrador)
+GET {{base}}/api/disciplinas
+Authorization: Bearer {{tokenAdmin}}
+
+### Disciplinas do curso 1
+GET {{base}}/api/disciplinas?cursoId=1
+Authorization: Bearer {{tokenAdmin}}
+
+### Buscar disciplina 1
+GET {{base}}/api/disciplinas/1
+Authorization: Bearer {{token}}
+
+### Alterar disciplina 1
+PUT {{base}}/api/disciplinas/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"sigla": "ARQ", "descricao": "Arquitetura de Software II", "cursoId": 1, "cargaHoraria": 72}
+
+### Inativar disciplina 2 (motivo obrigatorio)
+PATCH {{base}}/api/disciplinas/2/inativar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"motivo": "Sem turma no semestre"}
+
+### Ativar disciplina 2
+PATCH {{base}}/api/disciplinas/2/ativar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"motivo": "Turma aberta"}
+
+### Historico de status da disciplina 2
+GET {{base}}/api/disciplinas/2/historico
+Authorization: Bearer {{token}}
+
+### Excluir disciplina 2 (ja tem historico) -> 422 pedindo para inativar
+DELETE {{base}}/api/disciplinas/2
+Authorization: Bearer {{token}}

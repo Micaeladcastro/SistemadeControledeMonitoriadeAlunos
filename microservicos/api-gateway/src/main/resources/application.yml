@@ -1,0 +1,166 @@
+server:
+  port: ${SERVER_PORT:8080}     # mesma porta do monolito: o front-end continua apontando para :8080
+
+spring:
+  application:
+    name: api-gateway
+  jackson:
+    time-zone: America/Bahia
+  cloud:
+    gateway:
+      default-filters:
+        # Chave que prova para os microservicos que a requisicao veio do Gateway
+        - AddRequestHeader=X-Gateway-Key, ${app.gateway-key}
+        # Se algum microservico tambem responder CORS, mantem so o cabecalho do Gateway
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials Vary, RETAIN_FIRST
+      httpclient:
+        connect-timeout: 3000
+        response-timeout: 30s
+      # Roteamento: cada recurso do monolito vai para o microservico responsavel, localizado no Eureka (lb://).
+      # Ajuste os nomes (uri) conforme o spring.application.name de cada microservico do grupo.
+      routes:
+        - id: autenticacao
+          uri: lb://${app.servicos.autenticacao}
+          predicates:
+            - Path=/api/auth/**,/api/usuarios/**
+        - id: ies
+          uri: lb://${app.servicos.ies}
+          predicates:
+            - Path=/api/ies/**
+        - id: centro-academico
+          uri: lb://${app.servicos.centro-academico}
+          predicates:
+            - Path=/api/centros-academicos/**
+        - id: curso
+          uri: lb://${app.servicos.curso}
+          predicates:
+            - Path=/api/cursos/**
+        - id: docente
+          uri: lb://${app.servicos.docente}
+          predicates:
+            - Path=/api/docentes/**
+        - id: discente
+          uri: lb://${app.servicos.discente}
+          predicates:
+            - Path=/api/discentes/**
+        - id: disciplina
+          uri: lb://${app.servicos.disciplina}
+          predicates:
+            - Path=/api/disciplinas/**
+        - id: monitoria
+          uri: lb://${app.servicos.monitoria}
+          predicates:
+            - Path=/api/monitorias/**
+        - id: relatorio-monitoria
+          uri: lb://${app.servicos.relatorio}
+          predicates:
+            - Path=/api/relatorios-monitoria/**
+        # PDFs gerenciais 5.1, 5.2 e 9.1 (compostos a partir de varios microservicos)
+        - id: relatorio-gerencial
+          uri: lb://${app.servicos.relatorio-gerencial}
+          predicates:
+            - Path=/api/relatorios/estrutura-academica,/api/relatorios/docentes,/api/relatorios/minhas-monitorias
+        # PDF 11.1: o front chama /api/relatorios/... e o ms-relatorio atende em /relatorios/...
+        - id: relatorio-pdf
+          uri: lb://${app.servicos.relatorio}
+          predicates:
+            - Path=/api/relatorios/**
+          filters:
+            - RewritePath=/api/relatorios/(?<resto>.*), /relatorios/${resto}
+        - id: auditoria
+          uri: lb://${app.servicos.auditoria}
+          predicates:
+            - Path=/api/auditoria/**
+        # Historico de status (mesma rota do monolito: /api/historico/{ENTIDADE}/{id}),
+        # redirecionado para o microservico dono do cadastro
+        - id: historico-ies
+          uri: lb://${app.servicos.ies}
+          predicates:
+            - Path=/api/historico/IES/{id}
+          filters:
+            - SetPath=/api/ies/{id}/historico
+        - id: historico-centro-academico
+          uri: lb://${app.servicos.centro-academico}
+          predicates:
+            - Path=/api/historico/CENTRO_ACADEMICO/{id}
+          filters:
+            - SetPath=/api/centros-academicos/{id}/historico
+        - id: historico-curso
+          uri: lb://${app.servicos.curso}
+          predicates:
+            - Path=/api/historico/CURSO/{id}
+          filters:
+            - SetPath=/api/cursos/{id}/historico
+        - id: historico-docente
+          uri: lb://${app.servicos.docente}
+          predicates:
+            - Path=/api/historico/DOCENTE/{id}
+          filters:
+            - SetPath=/api/docentes/{id}/historico
+        - id: historico-discente
+          uri: lb://${app.servicos.discente}
+          predicates:
+            - Path=/api/historico/DISCENTE/{id}
+          filters:
+            - SetPath=/api/discentes/{id}/historico
+        - id: historico-disciplina
+          uri: lb://${app.servicos.disciplina}
+          predicates:
+            - Path=/api/historico/DISCIPLINA/{id}
+          filters:
+            - SetPath=/api/disciplinas/{id}/historico
+        - id: historico-monitoria
+          uri: lb://${app.servicos.monitoria}
+          predicates:
+            - Path=/api/historico/MONITORIA/{id}
+          filters:
+            - SetPath=/api/monitorias/{id}/historico
+        - id: historico-relatorio-monitoria
+          uri: lb://${app.servicos.relatorio}
+          predicates:
+            - Path=/api/historico/RELATORIO_MONITORIA/{id}
+          filters:
+            - SetPath=/api/relatorios-monitoria/{id}/historico
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+app:
+  # Origem (URL) do front-end Angular. Somente ela e aceita pelo CORS (separe varias por virgula).
+  frontend-origin: ${FRONTEND_ORIGIN:http://localhost:4200}
+  # Chave que o proxy do front-end envia no header X-Frontend-Key (vazio = desligado).
+  frontend-key: ${FRONTEND_KEY:monitoria-frontend-dev-key}
+  # Chave enviada pelo Gateway aos microservicos no header X-Gateway-Key.
+  gateway-key: ${GATEWAY_KEY:monitoria-gateway-dev-key}
+  jwt:
+    # O MESMO segredo do ms-autenticacao (minimo 32 caracteres)
+    secret: ${JWT_SECRET:troque-este-segredo-por-um-valor-grande-e-aleatorio-123456}
+  # Nomes dos microservicos no Eureka (spring.application.name de cada um)
+  servicos:
+    autenticacao: ${MS_AUTENTICACAO:ms-autenticacao}
+    ies: ${MS_IES:ms-ies}
+    centro-academico: ${MS_CENTRO_ACADEMICO:ms-centro-academico}
+    curso: ${MS_CURSO:ms-curso}
+    docente: ${MS_DOCENTE:ms-docente}
+    discente: ${MS_DISCENTE:ms-discente}
+    disciplina: ${MS_DISCIPLINA:ms-disciplina}
+    monitoria: ${MS_MONITORIA:ms-monitoria}
+    relatorio: ${MS_RELATORIO:ms-relatorio}
+    relatorio-gerencial: ${MS_RELATORIO_GERENCIAL:ms-relatorio-gerencial}
+    auditoria: ${MS_AUDITORIA:ms-auditoria}
+
+management:
+  endpoint:
+    gateway:
+      enabled: true              # GET /actuator/gateway/routes mostra as rotas (bom para a apresentacao)
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
